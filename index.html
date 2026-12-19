@@ -1,0 +1,584 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>CEK DULU! Jangan Asal Sebar</title>
+<meta name="claude:search" content="Game kuis edukasi berbahasa Indonesia tentang berita hoaks, literasi digital, dan etika bermedia sosial menurut nilai-nilai Islam seperti tabayyun. Pemain menjawab 15 soal pilihan ganda di 3 level dengan kasus simulasi fiktif, lalu melihat skor akhir. Tampilan biru navy, putih, dan hijau yang sederhana. Mirip kuis interaktif atau quiz adventure.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<style>
+/* Layout: satu kolom tengah (maks 880px), kartu kasus bergaya unggahan medsos di atas pilihan jawaban; beranda dua kolom di layar lebar */
+:root{
+  --bg:#F3F6FB; --surface:#FFFFFF; --surface-2:#F8FAFD; --ink:#0E2038; --muted:#56677D; --line:#DAE3EE;
+  --primary:#0F2A4A; --on-primary:#FFFFFF; --primary-soft:#E6EDF6;
+  --green:#12805A; --green-soft:#E0F3EA; --red:#B2412D; --red-soft:#FBEAE6; --focus:#1D6FD1;
+  --font:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0A1525; --surface:#10223A; --surface-2:#0D1B30; --ink:#E7EDF5; --muted:#9DB0C6; --line:#23395A;
+    --primary:#6AA5EC; --on-primary:#07111F; --primary-soft:#16304F;
+    --green:#3CC48F; --green-soft:#12372D; --red:#F28E7A; --red-soft:#3A1E1A; --focus:#8DBBF5; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0A1525; --surface:#10223A; --surface-2:#0D1B30; --ink:#E7EDF5; --muted:#9DB0C6; --line:#23395A;
+  --primary:#6AA5EC; --on-primary:#07111F; --primary-soft:#16304F;
+  --green:#3CC48F; --green-soft:#12372D; --red:#F28E7A; --red-soft:#3A1E1A; --focus:#8DBBF5; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--bg); color:var(--ink); font-family:var(--font); font-size:16px; line-height:1.6;
+  padding-block:0 40px;
+  padding-left:max(16px,env(safe-area-inset-left,0px)); padding-right:max(16px,env(safe-area-inset-right,0px));
+}
+.wrap{max-width:880px; margin:0 auto}
+button{font:inherit; color:inherit; cursor:pointer}
+:focus-visible{outline:3px solid var(--focus); outline-offset:2px; border-radius:6px}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{text-wrap:balance; line-height:1.2}
+
+/* Header */
+.bar{display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px 0; border-bottom:1px solid var(--line); flex-wrap:wrap}
+.brand{display:flex; align-items:center; gap:10px; background:none; border:0; padding:4px; font-weight:800; letter-spacing:.02em; color:var(--primary)}
+.brand .mark{width:30px; height:30px; border-radius:8px; background:var(--primary); color:var(--on-primary); display:grid; place-items:center}
+.steps{display:flex; gap:6px; align-items:center; margin-left:auto}
+.step{display:flex; align-items:center; gap:6px; padding:4px 10px 4px 5px; border:1px solid var(--line); border-radius:999px; font-size:.8rem; font-weight:600; color:var(--muted); background:var(--surface)}
+.step i{font-style:normal; width:20px; height:20px; border-radius:50%; display:grid; place-items:center; font-size:.72rem; background:var(--primary-soft); color:var(--primary)}
+.step.now{border-color:var(--primary); color:var(--ink)}
+.step.now i{background:var(--primary); color:var(--on-primary)}
+.step.done{border-color:var(--green); color:var(--green)}
+.step.done i{background:var(--green); color:#fff}
+.score{font-weight:700; font-variant-numeric:tabular-nums; font-size:.9rem; padding:4px 12px; border-radius:999px; background:var(--primary-soft); color:var(--primary)}
+.hide{display:none!important}
+
+/* Buttons */
+.btn{display:inline-flex; align-items:center; justify-content:center; gap:8px; border-radius:10px; border:1.5px solid var(--primary); padding:12px 22px; font-weight:700; background:var(--primary); color:var(--on-primary); min-height:46px}
+.btn:hover{filter:brightness(1.08)}
+.btn.ghost{background:transparent; color:var(--primary)}
+.btn.ghost:hover{background:var(--primary-soft); filter:none}
+.btn.big{padding:15px 34px; font-size:1.05rem; letter-spacing:.04em}
+.row{display:flex; gap:12px; flex-wrap:wrap}
+
+/* Beranda */
+.hero{display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); gap:40px; padding-block:48px 28px; align-items:start}
+.eyebrow{font-size:.78rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--green)}
+.hero h1{font-size:clamp(2.6rem,8vw,4.2rem); font-weight:800; letter-spacing:-.02em; color:var(--primary); margin-top:10px}
+.hero h1 span{display:block; font-size:.42em; letter-spacing:0; color:var(--green); margin-top:6px; font-weight:700}
+.hero .lead{margin:20px 0 26px; max-width:46ch; color:var(--muted); font-size:1.05rem}
+.panel{background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:22px}
+.panel h2{font-size:1rem; margin-bottom:14px}
+.lvlist{list-style:none; margin:0; padding:0; display:grid; gap:14px}
+.lvlist li{display:grid; grid-template-columns:34px 1fr; gap:12px; align-items:start}
+.lvlist .n{width:34px; height:34px; border-radius:9px; background:var(--primary-soft); color:var(--primary); font-weight:800; display:grid; place-items:center}
+.lvlist b{display:block; line-height:1.3}
+.lvlist span{font-size:.9rem; color:var(--muted)}
+.facts{display:flex; gap:8px; flex-wrap:wrap; margin-top:18px; padding-top:16px; border-top:1px solid var(--line)}
+.chip{font-size:.78rem; font-weight:600; padding:4px 10px; border-radius:999px; background:var(--green-soft); color:var(--green)}
+.about{border-top:1px solid var(--line); padding-top:20px; margin-top:20px; color:var(--muted); font-size:.88rem; max-width:70ch}
+.about b{color:var(--ink)}
+
+/* Soal */
+.qhead{display:flex; justify-content:space-between; align-items:end; gap:16px; flex-wrap:wrap; padding-top:26px}
+.qhead h2{font-size:1.35rem; margin-top:2px}
+.seg{display:flex; gap:6px; min-width:min(220px,100%); flex:1; max-width:300px}
+.seg span{height:8px; flex:1; border-radius:99px; background:var(--line)}
+.seg .ok{background:var(--green)} .seg .no{background:var(--red)} .seg .cur{background:var(--primary)}
+.case{margin-top:18px; background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:18px 18px 16px}
+.tag{display:inline-block; font-size:.7rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; padding:3px 9px; border-radius:6px; background:var(--primary-soft); color:var(--primary); margin-bottom:14px}
+.who{display:flex; gap:10px; align-items:center; margin-bottom:10px}
+.av{width:38px; height:38px; border-radius:50%; background:var(--primary); color:var(--on-primary); display:grid; place-items:center; font-weight:800; flex:none}
+.who b{display:block; line-height:1.25}
+.who small{color:var(--muted); font-size:.8rem}
+.case p{overflow-wrap:anywhere}
+.media{margin-top:12px; border:1px dashed var(--line); background:var(--surface-2); border-radius:10px; padding:26px 14px; text-align:center; color:var(--muted); font-size:.88rem}
+.meta{margin-top:12px; font-size:.82rem; color:var(--muted)}
+.bubbles{display:grid; gap:8px}
+.bub{max-width:88%; background:var(--surface-2); border:1px solid var(--line); border-radius:4px 14px 14px 14px; padding:8px 12px}
+.bub b{display:block; font-size:.8rem; color:var(--green)}
+.grp{font-weight:700; margin-bottom:10px}
+.story{font-size:1.02rem}
+.ask{font-size:1.15rem; margin:22px 0 12px}
+.opts{display:grid; gap:10px}
+.opt{display:grid; grid-template-columns:30px 1fr; gap:12px; align-items:start; text-align:left; width:100%; padding:14px 16px; background:var(--surface); border:1.5px solid var(--line); border-radius:12px; color:var(--ink)}
+.opt:hover:not(:disabled){border-color:var(--primary)}
+.opt .k{width:30px; height:30px; border-radius:8px; display:grid; place-items:center; font-weight:800; font-size:.85rem; background:var(--primary-soft); color:var(--primary)}
+.opt:disabled{cursor:default}
+.opt.right{border-color:var(--green); background:var(--green-soft)}
+.opt.right .k{background:var(--green); color:#fff}
+.opt.wrong{border-color:var(--red); background:var(--red-soft)}
+.opt.wrong .k{background:var(--red); color:#fff}
+.opt.dim{opacity:.6}
+.fb{margin-top:18px; border-radius:14px; border:1.5px solid var(--line); background:var(--surface); padding:18px}
+.fb.ok{border-color:var(--green)} .fb.no{border-color:var(--red)}
+.fb h3{font-size:1.05rem; display:flex; align-items:center; gap:8px}
+.fb.ok h3{color:var(--green)} .fb.no h3{color:var(--red)}
+.fb p{margin-top:8px}
+.dalil{margin-top:14px; padding:12px 14px; border-radius:10px; background:var(--surface-2); border-left:4px solid var(--green); font-size:.92rem}
+.dalil b{display:block; color:var(--green); font-size:.78rem; letter-spacing:.06em; text-transform:uppercase; margin-bottom:2px}
+.fb .row{margin-top:16px}
+
+/* Selesai level & akhir */
+.done{padding-top:30px}
+.done h2{font-size:clamp(1.6rem,5vw,2.2rem); margin-top:6px; color:var(--primary)}
+.sum{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin:22px 0}
+.sum div{background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:14px 16px}
+.sum small{display:block; color:var(--muted); font-size:.78rem; font-weight:600}
+.sum strong{font-size:1.7rem; font-variant-numeric:tabular-nums; color:var(--primary)}
+.msg{background:var(--primary); color:var(--on-primary); border-radius:14px; padding:18px 20px; margin-bottom:22px}
+.msg b{display:block; font-size:.76rem; letter-spacing:.08em; text-transform:uppercase; opacity:.8; margin-bottom:4px}
+.track{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin-bottom:24px}
+.tk{border:1px solid var(--line); background:var(--surface); border-radius:12px; padding:12px 14px; font-size:.88rem}
+.tk b{display:block; line-height:1.3}
+.tk small{color:var(--muted)}
+.tk.done{border-color:var(--green); background:var(--green-soft)}
+.tk.done small{color:var(--green); font-weight:600}
+.tk.next{border-color:var(--primary)}
+.tk.lock{opacity:.65}
+.pegang{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin:22px 0 26px}
+.pegang div{background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:14px 16px; font-size:.92rem}
+.pegang b{display:block; color:var(--green)}
+.bars{display:grid; gap:10px; margin-top:6px}
+.bars div{display:grid; grid-template-columns:minmax(0,150px) 1fr 52px; gap:12px; align-items:center; font-size:.9rem}
+.bars .t{height:10px; background:var(--line); border-radius:99px; overflow:hidden}
+.bars .t i{display:block; height:100%; background:var(--green)}
+.bars em{font-style:normal; font-weight:700; font-variant-numeric:tabular-nums; text-align:right}
+
+@media (max-width:760px){
+  .hero{grid-template-columns:minmax(0,1fr); gap:28px; padding-top:30px}
+  .step span{display:none}
+  .step{padding:4px 6px 4px 5px}
+  .pegang{grid-template-columns:minmax(0,1fr)}
+  .bars div{grid-template-columns:minmax(0,100px) 1fr 48px}
+}
+@media (max-width:520px){
+  .sum,.track{grid-template-columns:minmax(0,1fr)}
+  .sum{gap:8px}
+  .btn{width:100%}
+  .row{flex-direction:column}
+  .bub{max-width:100%}
+}
+@media (prefers-reduced-motion:no-preference){
+  .opt,.btn{transition:border-color .15s,background .15s}
+}
+</style>
+</head>
+<body>
+
+
+<div class="wrap">
+  <header class="bar">
+    <button class="brand" data-act="home" aria-label="Kembali ke beranda">
+      <span class="mark" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+      CEK DULU!
+    </button>
+    <div class="steps hide" id="steps" aria-label="Progres level"></div>
+    <div class="score hide" id="score" aria-live="polite">Skor 0</div>
+  </header>
+  <main id="app"></main>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+var POIN = 10;
+
+var LEVELS = [
+{
+  nama:"Kenali Hoaks",
+  ringkas:"Mengenali ciri pesan hoaks dan membedakannya dari informasi yang belum terverifikasi.",
+  inti:"Belum terverifikasi tidak sama dengan hoaks. Kenali tanda-tandanya, lalu periksa sebelum menilai atau membagikan.",
+  soal:[
+  {
+    kind:"post", nama:"InfoKilat Nusantara", akun:"@infokilat_nusa", waktu:"2 jam lalu",
+    teks:"BREAKING!!! Mulai besok SEMUA minimarket DITUTUP 3 hari oleh pemerintah!!! Borong sekarang sebelum kosong! SEBARKAN KE SEMUA GRUP SEBELUM POSTINGAN INI DIHAPUS!!!",
+    meta:"18 rb dibagikan · 2,1 rb komentar",
+    tanya:"Ciri mana yang paling patut dicurigai dari unggahan ini?",
+    opsi:["Mendesak untuk segera disebar, memancing panik, dan tidak menyebut sumber resmi","Isinya singkat sehingga mudah dibaca","Diunggah oleh akun yang memiliki banyak pengikut"],
+    benar:0,
+    jelas:"Pesan hoaks sering memakai kata-kata mendesak dan memancing emosi agar orang menyebarkannya tanpa berpikir. Di sini tidak ada nama instansi, nomor surat, atau tautan pengumuman yang bisa dicek. Ciri ini adalah tanda untuk memeriksa lebih jauh, bukan vonis otomatis. Banyaknya pengikut juga tidak menjamin kebenaran.",
+    dalil:{s:"QS. An-Nur: 15", t:"Al-Qur’an mengingatkan agar kabar tidak diterima begitu saja dari mulut ke mulut tanpa pengetahuan, dan tidak dianggap remeh padahal besar akibatnya."}
+  },
+  {
+    kind:"post", nama:"Kabar Warga Marga Jaya", akun:"@kabarmargajaya", waktu:"5 jam lalu",
+    teks:"Banjir besar HARI INI di Kota Marga Jaya! Ratusan rumah terendam sampai atap. Mohon doa dan bantuannya.",
+    media:"[Foto: permukiman terendam banjir]",
+    meta:"Dina mencari dengan pencarian gambar terbalik dan menemukan foto yang sama pernah diunggah pada 2019 di daerah lain.",
+    tanya:"Jenis informasi menyesatkan apa yang paling tepat untuk kasus ini?",
+    opsi:["Konteks palsu: foto asli dipakai untuk peristiwa yang berbeda","Satire: sengaja dibuat sebagai lelucon dan dipahami demikian","Opini pribadi yang bebas dibagikan"],
+    benar:0,
+    jelas:"Fotonya mungkin asli, tetapi waktu dan tempatnya tidak sesuai dengan klaim. Inilah konteks palsu. Pencarian gambar terbalik adalah cara sederhana untuk melacak asal sebuah foto. Perlu diingat, ada kemungkinan banjir memang terjadi, tetapi foto ini bukan buktinya.",
+    dalil:{s:"QS. Al-Baqarah: 42", t:"Jangan mencampuradukkan yang benar dengan yang batil, dan jangan menyembunyikan kebenaran padahal kamu mengetahuinya."}
+  },
+  {
+    kind:"post", nama:"Komunitas Peduli Sukamaju", akun:"@pedulisukamaju", waktu:"40 menit lalu",
+    teks:"Laporan warga: pagar jembatan penghubung Dusun Karang tampak retak dan miring sejak semalam. Mohon berhati-hati saat melintas. Kami sedang menunggu konfirmasi dari dinas terkait.",
+    meta:"Menyebut sumber (laporan warga) dan mengakui belum ada konfirmasi.",
+    tanya:"Bagaimana sikap yang paling tepat terhadap kabar ini?",
+    opsi:["Langsung menyebutnya hoaks karena belum dikonfirmasi pemerintah","Menganggapnya belum terverifikasi: tetap berhati-hati dan cek ke RT atau dinas terkait","Membagikannya sebagai fakta pasti tanpa keterangan tambahan"],
+    benar:1,
+    jelas:"Informasi yang belum terverifikasi belum tentu hoaks. Unggahan ini jujur menyebut sumber dan statusnya, serta bertujuan menjaga keselamatan. Sikap yang adil adalah tidak membenarkan dan tidak menuduh sebelum ada kejelasan: cek ke pihak yang berwenang sambil tetap waspada.",
+    dalil:{s:"QS. Al-Isra: 36", t:"Jangan mengikuti sesuatu yang tidak kamu ketahui. Prinsip ini berlaku dua arah: tidak asal membenarkan, juga tidak asal menuduh."}
+  },
+  {
+    kind:"cerita",
+    teks:"Raka melihat tautan berjudul “Dokter Ini Bongkar 3 Bahan Dapur yang Merusak Ginjal! Nomor 2 Bikin Kaget!”. Setelah dibuka, isinya hanya saran umum untuk minum air putih yang cukup. Tidak ada nama dokter, tidak ada rujukan penelitian.",
+    tanya:"Apa sebutan yang paling tepat untuk judul seperti ini?",
+    opsi:["Berita investigasi, karena memakai kata “bongkar”","Clickbait: judul sensasional untuk menarik klik, tetapi isinya tidak sepadan","Kutipan resmi, karena menyebut dokter"],
+    benar:1,
+    jelas:"Clickbait memakai rasa penasaran dan kejutan agar orang mengeklik, sementara isinya tidak sesuai atau tidak berdasar. Membaca isi artikel dan mencari sumbernya sebelum membagikan adalah kebiasaan literasi digital yang dasar. Menyebut “dokter” tanpa nama dan bukti bukan rujukan.",
+    dalil:{s:"QS. At-Taubah: 119", t:"Orang beriman diperintahkan bertakwa dan bersama orang-orang yang jujur. Judul yang menjebak bertentangan dengan semangat kejujuran."}
+  },
+  {
+    kind:"cerita",
+    teks:"Rina kurang menyukai seorang tokoh masyarakat fiktif, Pak Harun. Ia membaca unggahan anonim yang menyebut Pak Harun terlibat korupsi, tanpa bukti apa pun. Rina langsung membagikannya sambil berkata, “Nah, sudah kuduga!”",
+    tanya:"Kecenderungan apa yang paling menjelaskan sikap Rina?",
+    opsi:["Literasi digital yang tinggi karena cepat bereaksi","Bias konfirmasi: mudah percaya pada kabar yang cocok dengan prasangka sendiri","Kehati-hatian, karena ia ingin memperingatkan orang lain"],
+    benar:1,
+    jelas:"Bias konfirmasi membuat kita menerima kabar yang sesuai dengan keyakinan atau perasaan kita, dan menolak yang tidak. Cara melawannya: tanyakan “apa buktinya?” justru ketika kabar itu terasa memuaskan. Cepat bereaksi bukan tanda literasi yang baik.",
+    dalil:{s:"QS. Al-Hujurat: 12", t:"Jauhilah banyak prasangka, karena sebagian prasangka adalah dosa."}
+  }
+  ]
+},
+{
+  nama:"Pentingnya Tabayyun",
+  ringkas:"Memahami tabayyun, yaitu memeriksa kabar dengan teliti sebelum percaya dan menyebarkannya.",
+  inti:"Tabayyun berarti memastikan sumber, konteks, dan pihak yang bersangkutan sebelum percaya atau menyebarkan sebuah kabar.",
+  soal:[
+  {
+    kind:"chat", grup:"Grup WA: Keluarga Besar",
+    pesan:[{n:"Tante Lilis", t:"Dapat info dari grup sebelah: Pasar Sentosa mau digusur Senin depan, semua pedagang disuruh kosongkan lapak. Tolong teruskan ke pedagang lain ya!"}],
+    tanya:"Langkah pertama yang paling sesuai dengan tabayyun adalah…",
+    opsi:["Meneruskan dulu, kalau salah tinggal minta maaf","Menanyakan ke pengurus pasar atau kantor kelurahan sebelum meneruskan","Menunggu sampai banyak orang ikut membagikan"],
+    benar:1,
+    jelas:"Tabayyun berarti meneliti dan memastikan kejelasan sebuah kabar. Pesan ini punya dampak nyata bagi pedagang, jadi memastikannya ke pihak yang berwenang adalah langkah paling bertanggung jawab. Banyaknya orang yang membagikan tidak membuat sebuah kabar menjadi benar.",
+    dalil:{s:"QS. Al-Hujurat: 6", t:"Jika datang kepadamu kabar dari sumber yang tidak jelas, periksalah dengan teliti agar kamu tidak menimpakan musibah kepada suatu kaum karena ketidaktahuan, lalu menyesal."}
+  },
+  {
+    kind:"cerita",
+    teks:"Dalam diskusi kelompok, Dimas berkata, “Kabar itu boleh disebar saja, yang penting niatnya baik untuk mengingatkan orang.” Seorang temannya lalu menyinggung QS. Al-Hujurat ayat 6.",
+    tanya:"Tanggapan yang paling sesuai dengan pesan ayat tersebut adalah…",
+    opsi:["Niat baik sudah cukup, kesalahan pasti dimaafkan","Ayat itu hanya berlaku untuk berita politik","Niat baik tidak cukup; kabar tetap harus diperiksa agar tidak mencelakakan orang karena ketidaktahuan"],
+    benar:2,
+    jelas:"Niat yang baik perlu diiringi cara yang benar. Ayat ini berlaku untuk semua kabar yang dampaknya bisa merugikan orang lain, bukan hanya politik. Dalam konteks media sosial, satu kabar keliru dapat sampai ke ribuan orang dalam hitungan menit.",
+    dalil:{s:"QS. Al-Hujurat: 6", t:"Perintah memeriksa dengan teliti (tabayyun) bertujuan mencegah musibah akibat kabar yang belum jelas."}
+  },
+  {
+    kind:"post", nama:"Video Viral Hari Ini", akun:"@viralharini_id", waktu:"1 jam lalu",
+    teks:"Ustaz Farhan MENGHINA warga kampung! Lihat sendiri videonya, jangan percaya omongan orang!",
+    media:"[Video 10 detik tanpa awal dan akhir percakapan]",
+    meta:"Tokoh dan peristiwa dalam simulasi ini fiktif.",
+    tanya:"Langkah tabayyun yang paling tepat sebelum menilai video ini adalah…",
+    opsi:["Menilai dari judulnya, karena videonya ada","Mencari rekaman utuh dan klarifikasi dari yang bersangkutan","Mengomentari dulu agar ikut ramai, baru mencari tahu"],
+    benar:1,
+    jelas:"Potongan video bisa menghilangkan konteks, bahkan mengubah makna. Tabayyun mencakup mencari rekaman lengkap, melihat sumber aslinya, dan mendengar penjelasan pihak yang bersangkutan. Video asli belum tentu bermakna seperti yang dikatakan keterangannya.",
+    dalil:{s:"QS. Al-Ma’idah: 8", t:"Janganlah kebencian terhadap suatu kaum mendorongmu berlaku tidak adil. Berlaku adillah, karena itu lebih dekat kepada takwa."}
+  },
+  {
+    kind:"chat", grup:"Obrolan: Siska dan Maya",
+    pesan:[
+      {n:"Maya", t:"Katanya obat batuk merek Lega Plus mengandung racun. Aku bingung mau nyebar atau tidak."},
+      {n:"Siska", t:"Kedengarannya masuk akal sih. Sebar aja dulu, yang penting kita sudah memperingatkan. Tulis aja “copas dari grup sebelah”."}
+    ],
+    tanya:"Tanggapan yang paling tepat terhadap saran Siska adalah…",
+    opsi:["Kabar yang masuk akal tetap perlu diperiksa; menceritakan semua yang didengar tanpa memastikan bisa tergolong berdusta","Boleh disebar asal ditulis “copas dari grup sebelah”","Masuk akal berarti sudah terbukti, jadi aman disebar"],
+    benar:0,
+    jelas:"Terdengar masuk akal tidak sama dengan terbukti benar. Menambahkan “copas” tidak menghapus tanggung jawab orang yang menyebarkan. Kabar kesehatan seperti ini sebaiknya dicek ke situs resmi badan pengawas obat atau tenaga kesehatan.",
+    dalil:{s:"HR. Muslim", t:"Cukuplah seseorang dianggap berdusta apabila ia menceritakan semua yang ia dengar."}
+  },
+  {
+    kind:"cerita",
+    teks:"Fajar membagikan kabar bahwa bantuan sembako Rp500 ribu dibagikan di balai desa besok pagi. Ternyata kabar itu keliru. Banyak warga datang dan pulang dengan kecewa. Fajar sadar bahwa ia tidak memeriksanya lebih dulu.",
+    tanya:"Apa yang sebaiknya Fajar lakukan sekarang?",
+    opsi:["Diam saja dan berharap orang cepat lupa","Menyalahkan orang yang pertama membuat kabar itu","Menghapus unggahan, menyampaikan klarifikasi dan permintaan maaf, serta bertobat"],
+    benar:2,
+    jelas:"Kesalahan bisa terjadi pada siapa saja. Yang membedakan adalah tanggung jawab setelahnya: menghentikan penyebaran, meluruskan informasi seluas kabar itu menyebar, meminta maaf kepada yang dirugikan, dan bertekad lebih berhati-hati. Menyalahkan orang lain tidak menghapus peran sendiri.",
+    dalil:{s:"QS. Al-Baqarah: 160", t:"Kecuali orang yang bertobat, mengadakan perbaikan, dan menjelaskan kebenaran; mereka itulah yang Allah terima tobatnya."}
+  }
+  ]
+},
+{
+  nama:"Etika Bermedia Sosial",
+  ringkas:"Menerapkan kejujuran, tanggung jawab, dan adab dalam berkomentar, berbagi, dan menegur.",
+  inti:"Jaga lisan dan jari: berkata baik, jujur, tidak membuka aib, bertanggung jawab atas jejak digital, dan menegur dengan santun.",
+  soal:[
+  {
+    kind:"cerita",
+    teks:"Nadia kesal dengan tetangganya soal tempat parkir. Ia ingin membuat status sindiran lengkap dengan foto plat motor dan inisial tetangga itu. Temannya mengingatkan agar ia berpikir ulang.",
+    tanya:"Prinsip mana yang paling tepat dipegang Nadia?",
+    opsi:["Status sindiran boleh asal tidak menyebut nama lengkap","Berkata baik atau diam, dan menyelesaikan masalah dengan bicara langsung","Tidak masalah selama pengikutnya hanya sedikit"],
+    benar:1,
+    jelas:"Menyindir di media sosial membuat masalah pribadi menjadi tontonan dan mudah memicu salah paham. Menyamarkan nama tidak membuat sindiran itu lebih baik jika orangnya tetap dikenali. Jalur yang lebih beradab: bicara baik-baik, libatkan pengurus RT bila perlu.",
+    dalil:{s:"HR. Bukhari dan Muslim", t:"Barang siapa beriman kepada Allah dan hari akhir, hendaklah ia berkata baik atau diam."}
+  },
+  {
+    kind:"chat", grup:"Pesan pribadi dari Rendi",
+    pesan:[
+      {n:"Rendi", t:"Bay, ini tangkapan layar chat curhat Ando soal masalah keluarganya. Lucu banget wkwk. Sebar ke grup angkatan, yuk!"}
+    ],
+    tanya:"Apa yang sebaiknya Bayu lakukan?",
+    opsi:["Menyebarkannya karena sudah telanjur beredar","Menyebarkannya setelah menyamarkan nama Ando","Tidak menyebarkannya, karena itu membuka aib dan privasi orang lain"],
+    benar:2,
+    jelas:"Percakapan pribadi yang berisi masalah keluarga adalah aib dan hak privasi. Menutup nama tidak menolong bila isinya tetap bisa dikenali. Sikap yang baik adalah tidak ikut menyebarkan dan, bila memungkinkan, mengingatkan Rendi untuk menghapusnya.",
+    dalil:{s:"HR. Muslim", t:"Tidaklah seorang hamba menutupi aib hamba lainnya di dunia, kecuali Allah akan menutupi aibnya pada hari kiamat."}
+  },
+  {
+    kind:"post", nama:"Kabar Kampung Tengah", akun:"@kampungtengah", waktu:"3 jam lalu",
+    teks:"Katanya Pak Joni, pemilik warung dekat pasar, menjual makanan yang tidak halal. Kabarnya dari teman iparnya temanku. Ada yang tahu kebenarannya?",
+    meta:"340 komentar, kebanyakan berisi hujatan. Seluruh nama dalam simulasi ini fiktif.",
+    tanya:"Sikap pembaca komentar yang paling tepat adalah…",
+    opsi:["Ikut menghujat karena sudah banyak yang berkomentar","Menahan diri dan menunggu kejelasan dari sumber resmi, misalnya sertifikasi atau pihak berwenang","Membagikan tangkapan layarnya ke grup RT sebagai peringatan"],
+    benar:1,
+    jelas:"Tuduhan serius yang berasal dari kabar berantai belum punya dasar. Bisa jadi benar, bisa jadi tidak, dan yang pasti kerugian bagi Pak Joni sudah terjadi bila nama baiknya rusak. Menunggu bukti dan bertanya ke pihak berwenang jauh lebih adil daripada ikut menghakimi.",
+    dalil:{s:"QS. An-Nisa: 112", t:"Siapa yang berbuat kesalahan lalu menuduhkannya kepada orang yang tidak bersalah, sungguh ia telah memikul kebohongan dan dosa yang nyata."}
+  },
+  {
+    kind:"cerita",
+    teks:"Salsa membagikan tangkapan layar sebuah gosip tentang teman sekelasnya. Ketika diingatkan, ia menjawab, “Ah, cuma iseng. Nanti juga tenggelam dan dilupakan orang.”",
+    tanya:"Pandangan mana yang paling sesuai dengan tanggung jawab bermedia sosial?",
+    opsi:["Unggahan lama otomatis tidak bisa dipermasalahkan lagi","Setiap ucapan dan tulisan dicatat dan dimintai pertanggungjawaban, dan jejak digital sulit dihapus","Tanggung jawab hanya ada pada pembuat kabar pertama"],
+    benar:1,
+    jelas:"Di dunia maya, sesuatu yang dihapus masih bisa tersimpan dalam tangkapan layar orang lain. Setiap orang yang ikut menyebarkan memikul bagiannya, bukan hanya pembuat pertama. Karena itu, berpikir sebelum menekan tombol bagikan adalah bagian dari tanggung jawab.",
+    dalil:{s:"QS. Qaf: 18", t:"Tidak ada satu ucapan pun yang diucapkan, melainkan ada malaikat pengawas yang selalu hadir di dekatnya."}
+  },
+  {
+    kind:"chat", grup:"Grup WA: Alumni SMA",
+    pesan:[
+      {n:"Pak Hendra", t:"Minum rebusan “Daun Sehat Alami” tiap pagi bisa menyembuhkan semua penyakit, tidak perlu ke dokter lagi. Bagikan biar banyak yang selamat!"}
+    ],
+    meta:"Produk dan nama dalam simulasi ini fiktif. Kamu tahu klaim ini tidak benar.",
+    tanya:"Cara menanggapi yang paling beretika adalah…",
+    opsi:["Membalas dengan sindiran tajam agar jera","Mengoreksi dengan santun disertai rujukan terpercaya, tanpa mempermalukan","Membiarkan saja karena bukan urusan kita"],
+    benar:1,
+    jelas:"Meluruskan kabar yang keliru adalah kebaikan, tetapi caranya juga harus baik. Koreksi yang santun, singkat, dan disertai sumber lebih mudah diterima dan tidak merusak hubungan. Membiarkan klaim berbahaya beredar berisiko, apalagi bila ada yang menghentikan pengobatan medis.",
+    dalil:{s:"QS. An-Nahl: 125", t:"Serulah dengan hikmah dan pelajaran yang baik, dan berdebatlah dengan cara yang paling baik."}
+  }
+  ]
+}
+];
+
+var PEGANGAN = [
+  ["Tabayyun","Periksa sumber, konteks, dan pihak terkait sebelum percaya."],
+  ["Jujur","Jangan menyebarkan sesuatu yang belum jelas kebenarannya."],
+  ["Bertanggung jawab","Setiap unggahan dan bagikan meninggalkan jejak yang dimintai tanggung jawab."],
+  ["Santun","Koreksi dengan hikmah, jaga aib orang lain, dan berkata baik."]
+];
+
+var IC_OK = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+var IC_NO = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+
+var app = document.getElementById("app");
+var elSteps = document.getElementById("steps");
+var elScore = document.getElementById("score");
+var S;
+
+function reset(){
+  S = {screen:"home", li:0, qi:0, lv:[], opts:[], picked:null, res:[null,null,null]};
+}
+function shuffle(a){
+  for (var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; }
+  return a;
+}
+function totalScore(){ var s=0; S.res.forEach(function(r){ if(r) s+=r.benar*POIN; }); if (S.screen==="quiz") s += S.lv.filter(Boolean).length*POIN; return s; }
+function totalBenar(){ var s=0; S.res.forEach(function(r){ if(r) s+=r.benar; }); return s; }
+function initial(n){ return n.replace(/[^A-Za-z]/g,"").charAt(0).toUpperCase(); }
+
+function updateBar(){
+  var inGame = S.screen!=="home";
+  elSteps.classList.toggle("hide", !inGame);
+  elScore.classList.toggle("hide", !inGame);
+  if (!inGame) return;
+  elScore.textContent = "Skor " + totalScore();
+  elSteps.innerHTML = LEVELS.map(function(l,i){
+    var cls = S.res[i] ? "done" : ((S.screen==="quiz" && S.li===i) ? "now" : "");
+    return '<div class="step '+cls+'"><i>'+(S.res[i]?IC_OK.replace('width="20" height="20"','width="12" height="12"'):(i+1))+'</i><span>'+l.nama+'</span></div>';
+  }).join("");
+}
+
+function render(keepScroll){
+  var h = "";
+  if (S.screen==="home") h = viewHome();
+  else if (S.screen==="quiz") h = viewQuiz();
+  else if (S.screen==="level") h = viewLevel();
+  else h = viewFinal();
+  app.innerHTML = h;
+  updateBar();
+  if (!keepScroll) {
+    window.scrollTo(0,0);
+    var t = app.querySelector("[data-focus]");
+    if (t){ t.setAttribute("tabindex","-1"); t.focus({preventScroll:true}); }
+  }
+}
+
+function viewHome(){
+  var list = LEVELS.map(function(l,i){
+    return '<li><span class="n">'+(i+1)+'</span><div><b>'+l.nama+'</b><span>'+l.ringkas+'</span></div></li>';
+  }).join("");
+  return '<section class="hero">'
+    + '<div><p class="eyebrow">Kuis edukasi · Literasi digital</p>'
+    + '<h1 data-focus>CEK DULU!<span>Jangan Asal Sebar</span></h1>'
+    + '<p class="lead">Jawab pertanyaan dari kasus nyata di media sosial, lalu pelajari cara menyikapi kabar yang belum jelas dengan nilai-nilai ajaran Islam: tabayyun, kejujuran, dan tanggung jawab.</p>'
+    + '<div class="row"><button class="btn big" data-act="start">MULAI</button></div></div>'
+    + '<aside class="panel"><h2>3 level, 15 pertanyaan</h2><ol class="lvlist">'+list+'</ol>'
+    + '<div class="facts"><span class="chip">Pilihan ganda</span><span class="chip">Penjelasan tiap soal</span><span class="chip">Tanpa login</span></div></aside>'
+    + '</section>'
+    + '<p class="about"><b>Tentang game ini.</b> Produk edukasi dari penelitian “Fenomena Penyebaran Berita Hoaks di Media Sosial: Analisis Etika dalam Bermedia Sosial Berdasarkan Nilai-Nilai Ajaran Islam”. Seluruh akun, tokoh, produk, dan peristiwa dalam game ini fiktif. Rujukan ayat dan hadis dicantumkan secara ringkas sebagai bahan belajar, silakan dirujuk kembali ke mushaf, kitab hadis, dan tafsir.</p>';
+}
+
+function viewCase(q){
+  if (q.kind==="post"){
+    return '<article class="case"><span class="tag">Simulasi · unggahan fiktif</span>'
+      + '<div class="who"><span class="av" aria-hidden="true">'+initial(q.nama)+'</span><div><b>'+q.nama+'</b><small>'+q.akun+' · '+q.waktu+'</small></div></div>'
+      + '<p>'+q.teks+'</p>'
+      + (q.media?'<div class="media">'+q.media+'</div>':'')
+      + (q.meta?'<p class="meta">'+q.meta+'</p>':'')
+      + '</article>';
+  }
+  if (q.kind==="chat"){
+    return '<article class="case"><span class="tag">Simulasi · percakapan fiktif</span>'
+      + '<p class="grp">'+q.grup+'</p><div class="bubbles">'
+      + q.pesan.map(function(m){ return '<div class="bub"><b>'+m.n+'</b>'+m.t+'</div>'; }).join("")
+      + '</div>'+(q.meta?'<p class="meta">'+q.meta+'</p>':'')+'</article>';
+  }
+  return '<article class="case"><span class="tag">Simulasi · kasus fiktif</span><p class="story">'+q.teks+'</p></article>';
+}
+
+function viewQuiz(){
+  var L = LEVELS[S.li], q = L.soal[S.qi], answered = S.picked!==null;
+  var seg = L.soal.map(function(_,i){
+    var c = "";
+    if (i<S.lv.length) c = S.lv[i] ? "ok" : "no"; else if (i===S.qi) c = "cur";
+    return '<span class="'+c+'"></span>';
+  }).join("");
+  var letters = ["A","B","C"];
+  var opts = S.opts.map(function(o,i){
+    var cls = "opt";
+    if (answered){
+      if (o.ok) cls += " right"; else if (i===S.picked) cls += " wrong"; else cls += " dim";
+    }
+    return '<button class="'+cls+'" data-act="pick" data-i="'+i+'"'+(answered?' disabled':'')+'><span class="k">'+letters[i]+'</span><span>'+o.t+'</span></button>';
+  }).join("");
+  var fb = "";
+  if (answered){
+    var ok = S.opts[S.picked].ok, last = S.qi===L.soal.length-1;
+    fb = '<div class="fb '+(ok?"ok":"no")+'" id="fb" role="status">'
+      + '<h3>'+(ok?IC_OK+'Benar! +'+POIN+' poin':IC_NO+'Kurang tepat')+'</h3>'
+      + '<p>'+q.jelas+'</p>'
+      + '<div class="dalil"><b>Landasan nilai · '+q.dalil.s+'</b>'+q.dalil.t+'</div>'
+      + '<div class="row"><button class="btn" id="nextBtn" data-act="next">'+(last?'Selesaikan level':'Soal berikutnya')+'</button></div></div>';
+  }
+  return '<section>'
+    + '<div class="qhead"><div><p class="eyebrow">Level '+(S.li+1)+' · '+L.nama+'</p><h2 data-focus>Soal '+(S.qi+1)+' dari '+L.soal.length+'</h2></div>'
+    + '<div class="seg" aria-hidden="true">'+seg+'</div></div>'
+    + viewCase(q)
+    + '<h3 class="ask">'+q.tanya+'</h3>'
+    + '<div class="opts" role="group" aria-label="Pilihan jawaban">'+opts+'</div>'
+    + fb + '</section>';
+}
+
+function viewTracker(){
+  return '<div class="track">' + LEVELS.map(function(l,i){
+    var r = S.res[i], cls, info;
+    if (r){ cls="done"; info="Selesai · "+r.benar+"/"+l.soal.length+" benar"; }
+    else if (i===S.li+1 && S.res[S.li]){ cls="next"; info="Berikutnya"; }
+    else { cls="lock"; info="Belum dibuka"; }
+    return '<div class="tk '+cls+'"><small>Level '+(i+1)+'</small><b>'+l.nama+'</b><small>'+info+'</small></div>';
+  }).join("") + '</div>';
+}
+
+function viewLevel(){
+  var L = LEVELS[S.li], r = S.res[S.li], last = S.li===LEVELS.length-1;
+  return '<section class="done"><p class="eyebrow">Level '+(S.li+1)+' selesai</p>'
+    + '<h2 data-focus>'+L.nama+'</h2>'
+    + '<div class="sum"><div><small>Skor level</small><strong>'+(r.benar*POIN)+'</strong></div>'
+    + '<div><small>Jawaban benar</small><strong>'+r.benar+' / '+L.soal.length+'</strong></div>'
+    + '<div><small>Total skor</small><strong>'+totalScore()+'</strong></div></div>'
+    + '<div class="msg"><b>Pesan inti level ini</b>'+L.inti+'</div>'
+    + viewTracker()
+    + '<div class="row"><button class="btn" data-act="advance">'+(last?'Lihat hasil akhir':'Lanjut ke Level '+(S.li+2))+'</button></div></section>';
+}
+
+function grade(b){
+  if (b>=13) return ["Penjaga Informasi","Kamu sudah terbiasa memeriksa sebelum membagikan. Teruskan kebiasaan ini dan ajak orang di sekitarmu melakukan hal yang sama, terutama keluarga dan grup obrolan."];
+  if (b>=10) return ["Pengguna Cermat","Pemahamanmu sudah baik. Pelajari lagi penjelasan pada soal yang masih keliru, lalu biasakan bertanya “siapa sumbernya?” sebelum menekan tombol bagikan."];
+  if (b>=7)  return ["Mulai Waspada","Kamu sudah punya dasar yang cukup. Ulangi permainan dan baca penjelasan tiap soal, karena kebiasaan memeriksa kabar bisa dilatih."];
+  return ["Perlu Belajar Lagi","Tidak apa-apa. Hoaks memang dirancang agar tampak meyakinkan. Ulangi permainan dengan membaca penjelasannya dan ingat prinsip dasarnya: cek dulu, baru bagikan."];
+}
+
+function viewFinal(){
+  var b = totalBenar(), n = LEVELS.length*5, g = grade(b);
+  var bars = LEVELS.map(function(l,i){
+    var r = S.res[i];
+    return '<div><span>'+l.nama+'</span><span class="t"><i style="width:'+(r.benar/l.soal.length*100)+'%"></i></span><em>'+r.benar+'/'+l.soal.length+'</em></div>';
+  }).join("");
+  return '<section class="done"><p class="eyebrow">Permainan selesai</p>'
+    + '<h2 data-focus>'+g[0]+'</h2>'
+    + '<div class="sum"><div><small>Total skor</small><strong>'+(b*POIN)+' / '+(n*POIN)+'</strong></div>'
+    + '<div><small>Jawaban benar</small><strong>'+b+' / '+n+'</strong></div>'
+    + '<div><small>Level selesai</small><strong>3 / 3</strong></div></div>'
+    + '<div class="msg"><b>Pesan untukmu</b>'+g[1]+'</div>'
+    + '<div class="panel"><h2>Hasil per level</h2><div class="bars">'+bars+'</div></div>'
+    + '<div class="pegang">' + PEGANGAN.map(function(p){ return '<div><b>'+p[0]+'</b>'+p[1]+'</div>'; }).join("") + '</div>'
+    + '<div class="row"><button class="btn" data-act="restart">Main lagi</button><button class="btn ghost" data-act="home">Kembali ke beranda</button></div></section>';
+}
+
+function startLevel(i){
+  S.li = i; S.qi = 0; S.lv = []; S.picked = null;
+  prepare();
+  S.screen = "quiz";
+  render();
+}
+function prepare(){
+  var q = LEVELS[S.li].soal[S.qi];
+  S.opts = shuffle(q.opsi.map(function(t,i){ return {t:t, ok:i===q.benar}; }));
+  S.picked = null;
+}
+function pick(i){
+  if (S.screen!=="quiz" || S.picked!==null || !S.opts[i]) return;
+  S.picked = i;
+  S.lv.push(!!S.opts[i].ok);
+  render(true);
+  var fb = document.getElementById("fb");
+  var nb = document.getElementById("nextBtn");
+  if (nb) nb.focus({preventScroll:true});
+  if (fb) fb.scrollIntoView({block:"nearest"});
+}
+function next(){
+  var L = LEVELS[S.li];
+  if (S.qi < L.soal.length-1){
+    S.qi++; prepare(); render();
+  } else {
+    S.res[S.li] = {benar:S.lv.filter(Boolean).length};
+    S.screen = "level"; render();
+  }
+}
+function advance(){
+  if (S.li < LEVELS.length-1) startLevel(S.li+1);
+  else { S.screen="final"; render(); }
+}
+
+document.addEventListener("click", function(e){
+  var b = e.target.closest("[data-act]");
+  if (!b) return;
+  var a = b.getAttribute("data-act");
+  if (a==="home"){ reset(); render(); }
+  else if (a==="start" || a==="restart"){ reset(); startLevel(0); }
+  else if (a==="pick") pick(parseInt(b.getAttribute("data-i"),10));
+  else if (a==="next") next();
+  else if (a==="advance") advance();
+});
+document.addEventListener("keydown", function(e){
+  if (S.screen!=="quiz" || S.picked!==null) return;
+  if (e.ctrlKey||e.metaKey||e.altKey) return;
+  var k = {"1":0,"2":1,"3":2,"a":0,"b":1,"c":2}[e.key.toLowerCase()];
+  if (k!==undefined) pick(k);
+});
+
+reset();
+render();
+})();
+</script>
+
+</body>
+</html>
